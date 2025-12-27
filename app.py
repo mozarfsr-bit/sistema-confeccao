@@ -10,13 +10,10 @@ def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
     
-    # --- CORREÇÃO PARA O RENDER (INÍCIO) ---
-    # Verifica e corrige a URL do banco de dados se necessário
+    # --- CORREÇÃO DE URL DO BANCO (RENDER) ---
     database_url = os.getenv('DATABASE_URL')
     if database_url and database_url.startswith("postgres://"):
-        # Substitui postgres:// por postgresql:// para compatibilidade com SQLAlchemy novo
         app.config['SQLALCHEMY_DATABASE_URI'] = database_url.replace("postgres://", "postgresql://", 1)
-    # --- CORREÇÃO PARA O RENDER (FIM) ---
     
     # Inicializar extensões
     db.init_app(app)
@@ -31,7 +28,28 @@ def create_app():
     @login_manager.user_loader
     def load_user(user_id):
         return User.query.get(int(user_id))
-    
+
+    # --- CORREÇÃO: CRIAR TABELAS E ADMIN AQUI DENTRO ---
+    # Isso garante que o Render execute essa parte ao iniciar
+    with app.app_context():
+        db.create_all()
+        
+        # Criar usuário administrador padrão se não existir
+        try:
+            admin = User.query.filter_by(username='admin').first()
+            if not admin:
+                admin = User(
+                    username='admin',
+                    email='admin@optmiza.com',
+                    nome_completo='Administrador do Sistema'
+                )
+                admin.set_password('admin123')
+                db.session.add(admin)
+                db.session.commit()
+                print(">>> Usuário administrador criado: admin/admin123")
+        except Exception as e:
+            print(f">>> Erro ao verificar admin (pode ser ignorado na primeira execução): {e}")
+
     return app
 
 app = create_app()
@@ -287,25 +305,9 @@ def logs_auditoria():
     logs = LogAtividade.query.order_by(LogAtividade.timestamp.desc()).limit(100).all()
     return render_template('logs.html', logs=logs)
 
+# Bloco final simplificado, pois a inicialização já foi feita acima
 if __name__ == '__main__':
-    with app.app_context():
-        db.create_all()
-        
-        # Criar usuário administrador padrão se não existir
-        admin = User.query.filter_by(username='admin').first()
-        if not admin:
-            admin = User(
-                username='admin',
-                email='admin@optmiza.com',
-                nome_completo='Administrador do Sistema'
-            )
-            admin.set_password('admin123')
-            db.session.add(admin)
-            db.session.commit()
-            print("Usuário administrador criado: admin/admin123")
-    
     # Configurar para produção (Render) ou desenvolvimento
-    port = app.config.get('PORT', 5000)
-    debug = app.config.get('DEBUG', True)
-    
+    port = int(os.environ.get('PORT', 5000))
+    debug = os.environ.get('DEBUG', 'True') == 'True'
     app.run(host='0.0.0.0', port=port, debug=debug)
