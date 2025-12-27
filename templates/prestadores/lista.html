@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}Prestadores - Optmiza Confecções{% endblock %}
+
+{% block content %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="fas fa-users me-2"></i>Prestadores de Serviço</h1>
+            <a href="{{ url_for('novo_prestador') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-1"></i>Novo Prestador
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                {% if prestadores %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Nome/Razão Social</th>
+                                <th>Email</th>
+                                <th>Telefone</th>
+                                <th>Cidade/UF</th>
+                                <th>Especialidades</th>
+                                <th>Status</th>
+                                <th width="150">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for prestador in prestadores %}
+                            <tr>
+                                <td>{{ prestador.id }}</td>
+                                <td>
+                                    <strong>{{ prestador.nome }}</strong>
+                                    {% if prestador.cnpj_cpf %}
+                                        <br><small class="text-muted">{{ prestador.cnpj_cpf }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>{{ prestador.email or '-' }}</td>
+                                <td>{{ prestador.telefone or '-' }}</td>
+                                <td>
+                                    {% if prestador.cidade %}
+                                        {{ prestador.cidade }}{% if prestador.estado %}/{{ prestador.estado }}{% endif %}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if prestador.especialidades %}
+                                        {{ prestador.especialidades[:30] + '...' if prestador.especialidades|length > 30 else prestador.especialidades }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if prestador.ativo %}
+                                        <span class="badge bg-success">Ativo</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Inativo</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button type="button" 
+                                                class="btn btn-outline-info btn-sm" 
+                                                title="Ver Detalhes"
+                                                onclick="verDetalhes({{ prestador.id }})">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <a href="{{ url_for('editar_prestador', id=prestador.id) }}" 
+                                           class="btn btn-outline-primary btn-sm" 
+                                           title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <button type="button" 
+                                                class="btn btn-outline-danger btn-sm" 
+                                                title="Desativar"
+                                                onclick="confirmarDesativacao({{ prestador.id }}, '{{ prestador.nome }}')">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Nenhum prestador cadastrado</h5>
+                    <p class="text-muted">Clique no botão "Novo Prestador" para começar.</p>
+                    <a href="{{ url_for('novo_prestador') }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-1"></i>Cadastrar Primeiro Prestador
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de detalhes -->
+<div class="modal fade" id="detalhesModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-user me-2"></i>Detalhes do Prestador</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="detalhesContent">
+                <div class="text-center">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Carregando...</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmação -->
+<div class="modal fade" id="confirmModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmar Ação</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Tem certeza que deseja desativar o prestador <strong id="prestadorNome"></strong>?</p>
+                <p class="text-muted small">Esta ação pode ser revertida posteriormente.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-danger" id="confirmButton">Desativar</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function verDetalhes(id) {
+    const modal = new bootstrap.Modal(document.getElementById('detalhesModal'));
+    modal.show();
+    
+    // Simular carregamento de detalhes
+    setTimeout(() => {
+        document.getElementById('detalhesContent').innerHTML = `
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>
+                Funcionalidade de detalhes será implementada em uma próxima versão.
+            </div>
+        `;
+    }, 1000);
+}
+
+function confirmarDesativacao(id, nome) {
+    document.getElementById('prestadorNome').textContent = nome;
+    
+    const confirmButton = document.getElementById('confirmButton');
+    confirmButton.onclick = function() {
+        alert('Funcionalidade de desativação será implementada em uma próxima versão.');
+        const modal = bootstrap.Modal.getInstance(document.getElementById('confirmModal'));
+        modal.hide();
+    };
+    
+    const modal = new bootstrap.Modal(document.getElementById('confirmModal'));
+    modal.show();
+}
+</script>
+{% endblock %}

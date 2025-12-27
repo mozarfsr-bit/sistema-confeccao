@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block title %}Ordens de Serviço - Optmiza Confecções{% endblock %}
+
+{% block content %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="fas fa-clipboard-list me-2"></i>Ordens de Serviço</h1>
+            <a href="{{ url_for('nova_ordem_servico') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-1"></i>Nova Ordem de Serviço
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                {% if ordens %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Número</th>
+                                <th>Descrição</th>
+                                <th>Tipo de Serviço</th>
+                                <th>Prestador</th>
+                                <th>Quantidade</th>
+                                <th>Valor Total</th>
+                                <th>Data Entrega</th>
+                                <th>Prioridade</th>
+                                <th>Status</th>
+                                <th width="150">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ordem in ordens %}
+                            <tr>
+                                <td><strong>{{ ordem.numero_ordem }}</strong></td>
+                                <td>{{ ordem.descricao[:30] + '...' if ordem.descricao|length > 30 else ordem.descricao }}</td>
+                                <td>{{ ordem.tipo_servico.nome if ordem.tipo_servico else '-' }}</td>
+                                <td>{{ ordem.prestador.nome if ordem.prestador else '-' }}</td>
+                                <td>{{ ordem.quantidade }}</td>
+                                <td>
+                                    {% if ordem.valor_total %}
+                                        R$ {{ "%.2f"|format(ordem.valor_total) }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if ordem.data_entrega %}
+                                        {{ ordem.data_entrega.strftime('%d/%m/%Y') }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if ordem.prioridade == 'Urgente' %}
+                                        <span class="badge bg-danger">{{ ordem.prioridade }}</span>
+                                    {% elif ordem.prioridade == 'Alta' %}
+                                        <span class="badge bg-warning">{{ ordem.prioridade }}</span>
+                                    {% elif ordem.prioridade == 'Normal' %}
+                                        <span class="badge bg-info">{{ ordem.prioridade }}</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ ordem.prioridade }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if ordem.status == 'Criada' %}
+                                        <span class="badge bg-secondary">{{ ordem.status }}</span>
+                                    {% elif ordem.status == 'Em Andamento' %}
+                                        <span class="badge bg-warning">{{ ordem.status }}</span>
+                                    {% elif ordem.status == 'Concluída' %}
+                                        <span class="badge bg-success">{{ ordem.status }}</span>
+                                    {% elif ordem.status == 'Cancelada' %}
+                                        <span class="badge bg-danger">{{ ordem.status }}</span>
+                                    {% else %}
+                                        <span class="badge bg-light text-dark">{{ ordem.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button type="button" 
+                                                class="btn btn-outline-info btn-sm" 
+                                                title="Ver Detalhes"
+                                                onclick="verDetalhes({{ ordem.id }})">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <a href="{{ url_for('editar_ordem_servico', id=ordem.id) }}" 
+                                           class="btn btn-outline-primary btn-sm" 
+                                           title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <button type="button" 
+                                                class="btn btn-outline-success btn-sm" 
+                                                title="Alterar Status"
+                                                onclick="alterarStatus({{ ordem.id }}, '{{ ordem.numero_ordem }}', '{{ ordem.status }}')">
+                                            <i class="fas fa-exchange-alt"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Nenhuma ordem de serviço cadastrada</h5>
+                    <p class="text-muted">Clique no botão "Nova Ordem de Serviço" para começar.</p>
+                    <a href="{{ url_for('nova_ordem_servico') }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-1"></i>Criar Primeira Ordem
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de detalhes -->
+<div class="modal fade" id="detalhesModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-clipboard-list me-2"></i>Detalhes da Ordem de Serviço</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="detalhesContent">
+                <div class="text-center">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Carregando...</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de alterar status -->
+<div class="modal fade" id="statusModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Alterar Status</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Ordem de Serviço: <strong id="ordemNumero"></strong></p>
+                <p>Status atual: <span id="statusAtual"></span></p>
+                <hr>
+                <div class="mb-3">
+                    <label for="novoStatus" class="form-label">Novo Status:</label>
+                    <select class="form-select" id="novoStatus">
+                        <option value="Criada">Criada</option>
+                        <option value="Em Andamento">Em Andamento</option>
+                        <option value="Concluída">Concluída</option>
+                        <option value="Cancelada">Cancelada</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-success" id="salvarStatus">Salvar</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function verDetalhes(id) {
+    const modal = new bootstrap.Modal(document.getElementById('detalhesModal'));
+    modal.show();
+    
+    // Simular carregamento de detalhes
+    setTimeout(() => {
+        document.getElementById('detalhesContent').innerHTML = `
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>
+                Funcionalidade de detalhes será implementada em uma próxima versão.
+            </div>
+        `;
+    }, 1000);
+}
+
+function alterarStatus(id, numero, statusAtual) {
+    document.getElementById('ordemNumero').textContent = numero;
+    document.getElementById('statusAtual').innerHTML = `<span class="badge bg-secondary">${statusAtual}</span>`;
+    document.getElementById('novoStatus').value = statusAtual;
+    
+    const salvarButton = document.getElementById('salvarStatus');
+    salvarButton.onclick = function() {
+        const novoStatus = document.getElementById('novoStatus').value;
+        alert(`Status da ordem ${numero} será alterado para: ${novoStatus}\nFuncionalidade será implementada em uma próxima versão.`);
+        const modal = bootstrap.Modal.getInstance(document.getElementById('statusModal'));
+        modal.hide();
+    };
+    
+    const modal = new bootstrap.Modal(document.getElementById('statusModal'));
+    modal.show();
+}
+</script>
+{% endblock %}

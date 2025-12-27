@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - Optmiza Confecções{% endblock %}
+
+{% block content %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="fas fa-clipboard-list me-2"></i>{{ title }}</h1>
+            <a href="{{ url_for('ordens_servico') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-1"></i>Voltar
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">{{ title }}</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.numero_ordem.label(class="form-label") }}
+                                {{ form.numero_ordem(class="form-control", placeholder="Ex: OS-001") }}
+                                {% if form.numero_ordem.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.numero_ordem.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                {{ form.prioridade.label(class="form-label") }}
+                                {{ form.prioridade(class="form-select") }}
+                                {% if form.prioridade.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.prioridade.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                {{ form.status.label(class="form-label") }}
+                                {{ form.status(class="form-select") }}
+                                {% if form.status.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.status.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.descricao.label(class="form-label") }}
+                        {{ form.descricao(class="form-control", rows="3", placeholder="Descrição detalhada do serviço...") }}
+                        {% if form.descricao.errors %}
+                            <div class="text-danger small">
+                                {% for error in form.descricao.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.tipo_servico_id.label(class="form-label") }}
+                                {{ form.tipo_servico_id(class="form-select") }}
+                                {% if form.tipo_servico_id.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.tipo_servico_id.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.prestador_id.label(class="form-label") }}
+                                {{ form.prestador_id(class="form-select") }}
+                                {% if form.prestador_id.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.prestador_id.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                {{ form.quantidade.label(class="form-label") }}
+                                {{ form.quantidade(class="form-control", placeholder="1", min="1", onchange="calcularTotal()") }}
+                                {% if form.quantidade.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.quantidade.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                {{ form.valor_unitario.label(class="form-label") }}
+                                <div class="input-group">
+                                    <span class="input-group-text">R$</span>
+                                    {{ form.valor_unitario(class="form-control", placeholder="0,00", step="0.01", onchange="calcularTotal()") }}
+                                </div>
+                                {% if form.valor_unitario.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.valor_unitario.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label">Valor Total</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">R$</span>
+                                    <input type="text" class="form-control" id="valorTotal" readonly placeholder="0,00">
+                                </div>
+                                <div class="form-text">Calculado automaticamente</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.data_entrega.label(class="form-label") }}
+                        {{ form.data_entrega(class="form-control") }}
+                        {% if form.data_entrega.errors %}
+                            <div class="text-danger small">
+                                {% for error in form.data_entrega.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.observacoes.label(class="form-label") }}
+                        {{ form.observacoes(class="form-control", rows="3", placeholder="Observações adicionais...") }}
+                        {% if form.observacoes.errors %}
+                            <div class="text-danger small">
+                                {% for error in form.observacoes.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('ordens_servico') }}" class="btn btn-secondary">
+                            <i class="fas fa-times me-1"></i>Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i>Salvar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function calcularTotal() {
+    const quantidade = parseFloat(document.getElementById('quantidade').value) || 0;
+    const valorUnitario = parseFloat(document.getElementById('valor_unitario').value) || 0;
+    const valorTotal = quantidade * valorUnitario;
+    
+    document.getElementById('valorTotal').value = valorTotal.toFixed(2);
+}
+
+// Calcular total inicial se os valores já estiverem preenchidos
+document.addEventListener('DOMContentLoaded', function() {
+    calcularTotal();
+});
+</script>
+{% endblock %}

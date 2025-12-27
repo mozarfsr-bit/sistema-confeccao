@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Optmiza Confecções{% endblock %}
+
+{% block content %}
+<div class="row mt-4">
+    <div class="col-12">
+        <h1><i class="fas fa-dashboard me-2"></i>Dashboard</h1>
+        <hr>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-3 mb-4">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-tags fa-3x me-3"></i>
+                    <div>
+                        <h5 class="card-title">Tipos de Serviço</h5>
+                        <p class="card-text">Gerencie os tipos de serviços oferecidos</p>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('tipos_servico') }}" class="btn btn-light btn-sm">
+                    <i class="fas fa-arrow-right me-1"></i>Acessar
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-4">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-users fa-3x me-3"></i>
+                    <div>
+                        <h5 class="card-title">Prestadores</h5>
+                        <p class="card-text">Cadastro e gestão de prestadores</p>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('prestadores') }}" class="btn btn-light btn-sm">
+                    <i class="fas fa-arrow-right me-1"></i>Acessar
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-4">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-clipboard-list fa-3x me-3"></i>
+                    <div>
+                        <h5 class="card-title">Ordens de Serviço</h5>
+                        <p class="card-text">Gestão completa das ordens</p>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('ordens_servico') }}" class="btn btn-light btn-sm">
+                    <i class="fas fa-arrow-right me-1"></i>Acessar
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-4">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-history fa-3x me-3"></i>
+                    <div>
+                        <h5 class="card-title">Logs do Sistema</h5>
+                        <p class="card-text">Auditoria de atividades</p>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('logs_auditoria') }}" class="btn btn-light btn-sm">
+                    <i class="fas fa-arrow-right me-1"></i>Acessar
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-chart-bar me-2"></i>Resumo do Sistema</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h3 class="text-primary">{{ tipos_count or 0 }}</h3>
+                        <small class="text-muted">Tipos de Serviço</small>
+                    </div>
+                    <div class="col-6">
+                        <h3 class="text-success">{{ prestadores_count or 0 }}</h3>
+                        <small class="text-muted">Prestadores Ativos</small>
+                    </div>
+                </div>
+                <hr>
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h3 class="text-warning">{{ ordens_pendentes or 0 }}</h3>
+                        <small class="text-muted">Ordens Pendentes</small>
+                    </div>
+                    <div class="col-6">
+                        <h3 class="text-info">{{ ordens_total or 0 }}</h3>
+                        <small class="text-muted">Total de Ordens</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-user me-2"></i>Bem-vindo, {{ current_user.nome_completo }}!</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Usuário:</strong> {{ current_user.username }}</p>
+                <p><strong>Email:</strong> {{ current_user.email }}</p>
+                <p><strong>Último acesso:</strong> <span id="current-time"></span></p>
+                <hr>
+                <h6><i class="fas fa-info-circle me-1"></i>Funcionalidades do Sistema:</h6>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-check text-success me-2"></i>Gestão de tipos de serviços</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Cadastro de prestadores</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Controle de ordens de serviço</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Auditoria completa do sistema</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Exibir hora atual
+    function updateTime() {
+        const now = new Date();
+        const timeString = now.toLocaleString('pt-BR');
+        document.getElementById('current-time').textContent = timeString;
+    }
+    updateTime();
+    setInterval(updateTime, 1000);
+</script>
+{% endblock %}

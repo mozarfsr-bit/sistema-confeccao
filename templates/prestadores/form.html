@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - Optmiza Confecções{% endblock %}
+
+{% block content %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="fas fa-users me-2"></i>{{ title }}</h1>
+            <a href="{{ url_for('prestadores') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-1"></i>Voltar
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">{{ title }}</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="mb-3">
+                                {{ form.nome.label(class="form-label") }}
+                                {{ form.nome(class="form-control", placeholder="Nome completo ou razão social") }}
+                                {% if form.nome.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.nome.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                {{ form.cnpj_cpf.label(class="form-label") }}
+                                {{ form.cnpj_cpf(class="form-control", placeholder="000.000.000-00") }}
+                                {% if form.cnpj_cpf.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.cnpj_cpf.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.email.label(class="form-label") }}
+                                {{ form.email(class="form-control", placeholder="email@exemplo.com") }}
+                                {% if form.email.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.email.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.telefone.label(class="form-label") }}
+                                {{ form.telefone(class="form-control", placeholder="(00) 00000-0000") }}
+                                {% if form.telefone.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.telefone.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.endereco.label(class="form-label") }}
+                        {{ form.endereco(class="form-control", rows="2", placeholder="Endereço completo...") }}
+                        {% if form.endereco.errors %}
+                            <div class="text-danger small">
+                                {% for error in form.endereco.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-5">
+                            <div class="mb-3">
+                                {{ form.cidade.label(class="form-label") }}
+                                {{ form.cidade(class="form-control", placeholder="Nome da cidade") }}
+                                {% if form.cidade.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.cidade.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                {{ form.estado.label(class="form-label") }}
+                                {{ form.estado(class="form-select") }}
+                                {% if form.estado.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.estado.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                {{ form.cep.label(class="form-label") }}
+                                {{ form.cep(class="form-control", placeholder="00000-000") }}
+                                {% if form.cep.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.cep.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.especialidades.label(class="form-label") }}
+                        {{ form.especialidades(class="form-control", rows="3", placeholder="Ex: Corte, Bordado, Serigrafia, Costura...") }}
+                        {% if form.especialidades.errors %}
+                            <div class="text-danger small">
+                                {% for error in form.especialidades.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">Separe as especialidades por vírgulas</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.observacoes.label(class="form-label") }}
+                        {{ form.observacoes(class="form-control", rows="3", placeholder="Observações gerais sobre o prestador...") }}
+                        {% if form.observacoes.errors %}
+                            <div class="text-danger small">
+                                {% for error in form.observacoes.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            {{ form.ativo(class="form-check-input") }}
+                            {{ form.ativo.label(class="form-check-label") }}
+                        </div>
+                        {% if form.ativo.errors %}
+                            <div class="text-danger small">
+                                {% for error in form.ativo.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('prestadores') }}" class="btn btn-secondary">
+                            <i class="fas fa-times me-1"></i>Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i>Salvar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
