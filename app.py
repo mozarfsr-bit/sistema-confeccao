@@ -10,6 +10,14 @@ def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
     
+    # --- CORREÇÃO PARA O RENDER (INÍCIO) ---
+    # Verifica e corrige a URL do banco de dados se necessário
+    database_url = os.getenv('DATABASE_URL')
+    if database_url and database_url.startswith("postgres://"):
+        # Substitui postgres:// por postgresql:// para compatibilidade com SQLAlchemy novo
+        app.config['SQLALCHEMY_DATABASE_URI'] = database_url.replace("postgres://", "postgresql://", 1)
+    # --- CORREÇÃO PARA O RENDER (FIM) ---
+    
     # Inicializar extensões
     db.init_app(app)
     
